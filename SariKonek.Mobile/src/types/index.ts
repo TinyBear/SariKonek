@@ -52,3 +52,17 @@ export interface CartItem {
   product: Product;
   quantity: number;
 }
+
+export interface SaveProductRequest {
+  storeId: string;
+  name: string;
+  price: number;
+  stockQuantity: number;
+}
+
+export type OrderStatus =
+  | 'Pending'
+  | 'Processing'
+  | 'ReadyForPickup'
+  | 'Completed'
+  | 'Cancelled';
