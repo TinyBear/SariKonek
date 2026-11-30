@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
-import { getStoreByQr } from '../../services/customer';
+import { getStoreByQr } from '../../../services/customer';
 
 export default function CustomerScanScreen() {
   const router = useRouter();

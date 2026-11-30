@@ -6,7 +6,7 @@ import { CartProvider } from '../context/CartContext';
 
 const HOME = {
   '(auth)': '/(auth)/login',
-  '(customer)': '/(customer)',
+  '(customer)': '/(customer)/(tabs)',
   '(store)': '/(store)',
 } as const;
 
@@ -21,6 +21,14 @@ function RootNavigator() {
     : user.role === 'StoreOwner'
       ? '(store)'
       : '(customer)';
+
+  console.log('ROOT NAVIGATION DEBUG:', {
+  segments,
+  group,
+  target,
+  userRole: user?.role,
+  loading,
+  });
 
   useEffect(() => {
     if (loading || group === target) return;
