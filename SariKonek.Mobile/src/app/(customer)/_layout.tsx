@@ -1,32 +1,25 @@
-import { Tabs } from 'expo-router';
+import { Stack } from 'expo-router';
 
 export default function CustomerLayout() {
   return (
-    <Tabs>
-      <Tabs.Screen
-        name="index"
-        options={{ title: 'Stores', headerTitle: 'Stores' }}
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false }}
       />
-      <Tabs.Screen
-        name="scan"
-        options={{ title: 'Scan', headerTitle: 'Scan Store QR' }}
+
+      <Stack.Screen
+        name="store"
+        options={{ headerShown: false }}
       />
-      <Tabs.Screen
-        name="orders"
-        options={{ title: 'Orders', headerTitle: 'My Orders' }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{ title: 'Profile', headerTitle: 'Profile' }}
-      />
-      <Tabs.Screen
-        name="store/[id]"
-        options={{ href: null }}
-      />
-      <Tabs.Screen
+
+      <Stack.Screen
         name="cart"
-        options={{ href: null, title: 'Cart' }}
+        options={{
+          headerShown: true,
+          title: 'Shopping Cart',
+        }}
       />
-    </Tabs>
+    </Stack>
   );
 }

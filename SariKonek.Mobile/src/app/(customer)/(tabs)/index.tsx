@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -7,13 +8,19 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import LoadingState from '../../components/LoadingState';
-import ErrorState from '../../components/ErrorState';
-import { getStores } from '../../services/customer';
-import type { Store } from '../../types';
+import LoadingState from '../../../components/LoadingState';
+import ErrorState from '../../../components/ErrorState';
+import { getStores } from '../../../services/customer';
+import type { Store } from '../../../types';
+import { useSegments } from 'expo-router';
 
 export default function CustomerStoresScreen() {
   const router = useRouter();
+  const segments = useSegments();
+  useEffect(() => {
+    console.log("CUSTOMER INDEX SEGMENTS:", segments);
+  }, [segments]);
+  
   const [stores, setStores] = useState<Store[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -65,12 +72,14 @@ export default function CustomerStoresScreen() {
         ListEmptyComponent={<Text>No active stores found.</Text>}
         renderItem={({ item }) => (
           <Pressable
-            onPress={() =>
+            onPress={() => {
+              console.log("Navigating to store:", item.id);
+
               router.push({
                 pathname: "/(customer)/store/[id]",
                 params: { id: item.id },
-              })
-            }
+              });
+            }}
             style={{
               padding: 16,
               borderWidth: 1,

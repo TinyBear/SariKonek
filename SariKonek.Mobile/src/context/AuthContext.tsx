@@ -85,7 +85,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (response) => response,
       async (error) => {
         const url: string = error?.config?.url ?? '';
+        console.log('API RESPONSE ERROR:', {
+          url: error?.config?.url,
+          status: error?.response?.status,
+        });
         if (error?.response?.status === 401 && !url.startsWith('/auth/')) {
+          console.log('401 DETECTED: Logging out user.');
           await logout();
         }
         return Promise.reject(error);
