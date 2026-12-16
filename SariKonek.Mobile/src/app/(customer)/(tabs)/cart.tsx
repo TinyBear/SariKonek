@@ -1,27 +1,79 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
-  SafeAreaView,
   Text,
   View,
   Pressable,
   StyleSheet,
 } from 'react-native';
+
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+
 import { useCart } from '../../../context/CartContext';
-import { createOrder } from '../../../services/customer';
+import {
+  createOrder,
+  getStores,
+} from '../../../services/customer';
+
+import { colors, spacing, radii } from '../../../theme';
 
 export default function CustomerCartScreen() {
   const router = useRouter();
-  const { storeId, items, total, setQty, remove, clear } = useCart();
+
+  const {
+    storeId,
+    items,
+    total,
+    itemCount,
+    setQty,
+    remove,
+    clear,
+  } = useCart();
+
   const [submitting, setSubmitting] = useState(false);
+  const [storeName, setStoreName] = useState('Your Store');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadStoreName() {
+      if (!storeId) {
+        setStoreName('Your Store');
+        return;
+      }
+
+      try {
+        const stores = await getStores();
+
+        const currentStore = stores.find(
+          (store) => store.id === storeId
+        );
+
+        if (isMounted) {
+          setStoreName(currentStore?.storeName ?? 'Your Store');
+        }
+      } catch {
+        if (isMounted) {
+          setStoreName('Your Store');
+        }
+      }
+    }
+
+    void loadStoreName();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [storeId]);
 
   async function checkout() {
     if (!storeId || items.length === 0 || submitting) return;
 
     setSubmitting(true);
+
     try {
       await createOrder({
         storeId,
@@ -32,15 +84,26 @@ export default function CustomerCartScreen() {
       });
 
       clear();
-      Alert.alert('Order placed', 'Your order was submitted successfully.', [
-        {
-          text: 'View orders',
-          onPress: () => router.replace('/(customer)/(tabs)/orders'),
-        },
-      ]);
+
+      Alert.alert(
+        'Order placed',
+        'Your order was submitted successfully.',
+        [
+          {
+            text: 'View orders',
+            onPress: () =>
+              router.replace('/(customer)/(tabs)/orders'),
+          },
+        ]
+      );
     } catch (error: unknown) {
       const response = (
-        error as { response?: { status?: number; data?: unknown } }
+        error as {
+          response?: {
+            status?: number;
+            data?: unknown;
+          };
+        }
       )?.response;
 
       if (response?.status === 409) {
@@ -65,47 +128,117 @@ export default function CustomerCartScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Page Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>Shopping Cart</Text>
+        <View style={styles.headerTitleRow}>
+          <Text style={styles.title}>Your Cart</Text>
+          <Text style={styles.cartIcon}>🛒</Text>
+        </View>
+
         <Text style={styles.itemCount}>
-          {items.reduce((sum, item) => sum + item.quantity, 0)} items
+          {itemCount} {itemCount === 1 ? 'item' : 'items'}
         </Text>
       </View>
 
+      {/* Cart Products */}
       <FlatList
         style={styles.list}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[
+          styles.listContent,
+          items.length === 0 && styles.emptyListContent,
+        ]}
         data={items}
         keyExtractor={(item) => item.product.id}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>Your cart is empty.</Text>
-        }
-        renderItem={({ item }) => (
-          <View style={styles.productCard}>
-            <View style={styles.productInfo}>
-              <Text style={styles.productName}>
-                {item.product.name}
-              </Text>
-              <Text style={styles.price}>
-                ₱{Number(item.product.price).toFixed(2)} each
-              </Text>
-              <Text style={styles.subtotal}>
-                Subtotal: ₱
-                {(Number(item.product.price) * item.quantity).toFixed(2)}
+
+        // Store information only — product rows are rendered below.
+        ListHeaderComponent={
+          items.length > 0 ? (
+            <View style={styles.storeCard}>
+              <Text style={styles.storeName}>
+                {storeName}
               </Text>
             </View>
+          ) : undefined
+        }
 
-            <View style={styles.controls}>
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <View style={styles.emptyIconContainer}>
+              <Text style={styles.emptyIcon}>🛒</Text>
+            </View>
+
+            <Text style={styles.emptyTitle}>
+              Your cart is empty
+            </Text>
+
+            <Text style={styles.emptyDescription}>
+              Looks like you haven't added anything yet.
+              Start shopping to fill your cart!
+            </Text>
+
+            <Pressable
+              style={styles.shopButton}
+              onPress={() =>
+                router.replace('/(customer)/(tabs)')
+              }
+            >
+              <Text style={styles.shopButtonText}>
+                Start Shopping
+              </Text>
+            </Pressable>
+          </View>
+        }
+
+        // Each cart product is rendered exactly once.
+        renderItem={({ item }) => (
+          <View style={styles.productCard}>
+            <View style={styles.productRow}>
+              {/* Product Placeholder */}
+              <View style={styles.productImage}>
+                <Text style={styles.productImageIcon}>📦</Text>
+              </View>
+
+              {/* Product Information */}
+              <View style={styles.productInfo}>
+                <Text
+                  style={styles.productName}
+                  numberOfLines={2}
+                >
+                  {item.product.name}
+                </Text>
+
+                <Text style={styles.productPrice}>
+                  ₱{Number(item.product.price).toFixed(2)}
+                </Text>
+
+                <Pressable
+                  onPress={() => remove(item.product.id)}
+                  hitSlop={8}
+                >
+                  <Text style={styles.removeText}>
+                    Remove
+                  </Text>
+                </Pressable>
+              </View>
+
+              {/* Quantity Controls */}
               <View style={styles.quantityRow}>
                 <Pressable
                   style={styles.quantityButton}
-                  onPress={() => setQty(item.product.id, item.quantity - 1)}
+                  onPress={() =>
+                    setQty(item.product.id, item.quantity - 1)
+                  }
+                  accessibilityLabel={`Decrease ${item.product.name} quantity`}
                 >
                   <Text style={styles.quantityButtonText}>−</Text>
                 </Pressable>
 
-                <Text style={styles.quantity}>{item.quantity}</Text>
+                <View style={styles.quantityDisplay}>
+                  <Text style={styles.quantity}>
+                    {item.quantity}
+                  </Text>
+                </View>
 
                 <Pressable
                   style={[
@@ -113,46 +246,49 @@ export default function CustomerCartScreen() {
                     item.quantity >= item.product.stockQuantity &&
                       styles.disabledButton,
                   ]}
-                  disabled={item.quantity >= item.product.stockQuantity}
-                  onPress={() => setQty(item.product.id, item.quantity + 1)}
+                  disabled={
+                    item.quantity >= item.product.stockQuantity
+                  }
+                  onPress={() =>
+                    setQty(item.product.id, item.quantity + 1)
+                  }
+                  accessibilityLabel={`Increase ${item.product.name} quantity`}
                 >
                   <Text style={styles.quantityButtonText}>+</Text>
                 </Pressable>
               </View>
-
-              <Pressable onPress={() => remove(item.product.id)}>
-                <Text style={styles.removeText}>Remove</Text>
-              </Pressable>
             </View>
           </View>
         )}
       />
 
+      {/* Bottom Total and Checkout */}
       <View style={styles.footer}>
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Estimated total</Text>
-          <Text style={styles.totalAmount}>
-            ₱{total.toFixed(2)}
-          </Text>
+        <View style={styles.totalContainer}>
+          <View style={styles.totalInfo}>
+            <Text style={styles.totalLabel}>Total</Text>
+
+            <Text style={styles.totalAmount}>
+              ₱{total.toFixed(2)}
+            </Text>
+          </View>
+
+          <Pressable
+            style={[
+              styles.checkoutButton,
+              (submitting || items.length === 0 || !storeId) &&
+                styles.checkoutDisabled,
+            ]}
+            disabled={
+              submitting || items.length === 0 || !storeId
+            }
+            onPress={() => void checkout()}
+          >
+            <Text style={styles.checkoutText}>
+              {submitting ? 'Please wait...' : 'Checkout'}
+            </Text>
+          </Pressable>
         </View>
-
-        <Text style={styles.paymentNote}>
-          Payment and pickup are completed in-store. No online payment is collected.
-        </Text>
-
-        <Pressable
-          style={[
-            styles.checkoutButton,
-            (submitting || items.length === 0 || !storeId) &&
-              styles.checkoutDisabled,
-          ]}
-          disabled={submitting || items.length === 0 || !storeId}
-          onPress={() => void checkout()}
-        >
-          <Text style={styles.checkoutText}>
-            {submitting ? 'Submitting...' : 'Place order'}
-          </Text>
-        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -161,147 +297,267 @@ export default function CustomerCartScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F8FA',
+    backgroundColor: colors.background,
   },
+
   header: {
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#222',
+
+  headerTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
+
+  title: {
+    fontSize: 25,
+    fontWeight: '800',
+    color: colors.primary,
+  },
+
+  cartIcon: {
+    fontSize: 22,
+  },
+
   itemCount: {
     fontSize: 13,
-    color: '#777',
+    color: colors.textMuted,
   },
+
   list: {
     flex: 1,
   },
+
   listContent: {
-    paddingHorizontal: 12,
-    paddingBottom: 8,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.md,
+  },
+
+  emptyListContent: {
     flexGrow: 1,
   },
-  emptyText: {
-    textAlign: 'center',
-    marginTop: 30,
-    color: '#777',
-    fontSize: 15,
-  },
-  productCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 8,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+
+  storeCard: {
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
   },
-  productInfo: {
-    flex: 1,
-    paddingRight: 8,
+
+  storeName: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
-  productName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#222',
+
+  productCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
   },
-  price: {
-    fontSize: 12,
-    color: '#777',
-    marginTop: 3,
-  },
-  subtotal: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#333',
-    marginTop: 5,
-  },
-  controls: {
-    alignItems: 'center',
-    gap: 7,
-  },
-  quantityRow: {
+
+  productRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    paddingVertical: spacing.sm,
+    gap: spacing.sm,
   },
-  quantityButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 7,
-    backgroundColor: '#E8F3EC',
+
+  productImage: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.md,
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  disabledButton: {
-    opacity: 0.4,
+
+  productImageIcon: {
+    fontSize: 24,
   },
-  quantityButtonText: {
-    fontSize: 19,
+
+  productInfo: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+
+  productName: {
+    fontSize: 13,
     fontWeight: '600',
-    color: '#247A45',
+    color: colors.textPrimary,
   },
-  quantity: {
-    fontSize: 14,
-    fontWeight: '600',
-    minWidth: 16,
-    textAlign: 'center',
-  },
-  removeText: {
+
+  productPrice: {
     fontSize: 12,
-    color: '#D64545',
-    fontWeight: '500',
+    color: colors.textSecondary,
+    marginTop: 3,
   },
-  footer: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 5,
-  },
-  totalLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#333',
-  },
-  totalAmount: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#247A45',
-  },
-  paymentNote: {
+
+  removeText: {
     fontSize: 11,
-    color: '#777',
-    marginBottom: 10,
+    fontWeight: '600',
+    color: '#C94B43',
+    marginTop: 4,
   },
-  checkoutButton: {
-    backgroundColor: '#247A45',
-    borderRadius: 9,
-    paddingVertical: 13,
+
+  quantityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+
+  quantityButton: {
+    width: 27,
+    height: 27,
+    borderRadius: radii.full,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  quantityButtonText: {
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    lineHeight: 20,
+  },
+
+  quantityDisplay: {
+    minWidth: 32,
+    paddingVertical: 4,
+    paddingHorizontal: 5,
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
   },
-  checkoutDisabled: {
-    opacity: 0.5,
+
+  quantity: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
+
+  disabledButton: {
+    opacity: 0.35,
+  },
+
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.background,
+  },
+
+  totalContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    padding: spacing.sm,
+    gap: spacing.sm,
+  },
+
+  totalInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xs,
+  },
+
+  totalLabel: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: colors.textPrimary,
+  },
+
+  totalAmount: {
+    fontSize: 19,
+    fontWeight: '800',
+    color: colors.textPrimary,
+  },
+
+  checkoutButton: {
+    backgroundColor: colors.primary,
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  checkoutDisabled: {
+    opacity: 0.45,
+  },
+
   checkoutText: {
+    fontSize: 13,
+    fontWeight: '700',
     color: '#FFFFFF',
-    fontSize: 15,
+  },
+
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+
+  emptyIconContainer: {
+    width: 90,
+    height: 90,
+    borderRadius: radii.full,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+
+  emptyIcon: {
+    fontSize: 42,
+  },
+
+  emptyTitle: {
+    fontSize: 19,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+
+  emptyDescription: {
+    fontSize: 13,
+    color: colors.textMuted,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
+  },
+
+  shopButton: {
+    backgroundColor: colors.primary,
+    paddingVertical: 12,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radii.full,
+  },
+
+  shopButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
     fontWeight: '700',
   },
 });
