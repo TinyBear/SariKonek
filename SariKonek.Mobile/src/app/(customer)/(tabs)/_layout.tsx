@@ -106,7 +106,7 @@ export default function CustomerTabsLayout() {
         name="scan"
         options={{
           title: 'Scan to Order',
-          headerTitle: 'Scan Store QR',
+          headerShown: false, // the scan screen draws its own title
           tabBarActiveTintColor: colors.primary,
           tabBarIcon: ({ focused }) => (
             <View style={[styles.scanButton, focused && styles.scanButtonActive]}>
