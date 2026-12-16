@@ -10,8 +10,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useCart } from '../../context/CartContext';
-import { createOrder } from '../../services/customer';
+import { useCart } from '../../../context/CartContext';
+import { createOrder } from '../../../services/customer';
 
 export default function CustomerCartScreen() {
   const router = useRouter();

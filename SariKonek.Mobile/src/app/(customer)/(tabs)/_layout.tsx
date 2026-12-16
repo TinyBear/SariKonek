@@ -103,6 +103,14 @@ export default function CustomerTabsLayout() {
       />
 
       <Tabs.Screen
+      name="cart"
+      options={{
+        title: 'Cart',
+        headerTitle: 'Shopping Cart',
+      }}
+    />
+
+      <Tabs.Screen
         name="scan"
         options={{
           title: 'Scan to Order',
