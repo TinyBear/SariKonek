@@ -12,14 +12,7 @@ export default function CustomerLayout() {
         name="store"
         options={{ headerShown: false }}
       />
-
-      <Stack.Screen
-        name="cart"
-        options={{
-          headerShown: true,
-          title: 'Shopping Cart',
-        }}
-      />
+      
     </Stack>
   );
 }
