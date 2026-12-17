@@ -21,8 +21,6 @@ import {
 
 import type { Order, OrderStatus } from '../../types';
 
-type OrderTab = 'Ongoing' | 'Completed' | 'Cancelled';
-
 const COLORS = {
   background: '#FFF8F1',
   card: '#FFFFFF',
@@ -97,7 +95,6 @@ export default function StoreOrdersScreen() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  const [activeTab, setActiveTab] = useState<OrderTab>('Ongoing');
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
@@ -176,21 +173,6 @@ export default function StoreOrdersScreen() {
       order.status !== 'Completed' &&
       order.status !== 'Cancelled'
   );
-
-  const completedOrders = orders.filter(
-    (order) => order.status === 'Completed'
-  );
-
-  const cancelledOrders = orders.filter(
-    (order) => order.status === 'Cancelled'
-  );
-
-  const filteredOrders =
-    activeTab === 'Ongoing'
-      ? ongoingOrders
-      : activeTab === 'Completed'
-        ? completedOrders
-        : cancelledOrders;
 
   const selectedOrder = orders.find(
     (order) => order.id === selectedOrderId
@@ -368,14 +350,6 @@ export default function StoreOrdersScreen() {
             </View>
           )}
 
-          {selectedOrder.status === 'Cancelled' && (
-            <View style={styles.cancelledBanner}>
-              <Text style={styles.cancelledText}>
-                This order was cancelled.
-              </Text>
-            </View>
-          )}
-
           {error ? (
             <Text style={styles.errorText}>{error}</Text>
           ) : null}
@@ -392,37 +366,12 @@ export default function StoreOrdersScreen() {
         <Text style={styles.headerTitle}>Orders</Text>
       </View>
 
-      {/* ORDER TABS */}
-      <View style={styles.tabs}>
-        {(['Ongoing', 'Completed', 'Cancelled'] as OrderTab[]).map(
-          (tab) => (
-            <Pressable
-              key={tab}
-              onPress={() => setActiveTab(tab)}
-              style={[
-                styles.tab,
-                activeTab === tab && styles.activeTab,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  activeTab === tab && styles.activeTabText,
-                ]}
-              >
-                {tab}
-              </Text>
-            </Pressable>
-          )
-        )}
-      </View>
-
       {error ? (
         <Text style={styles.errorText}>{error}</Text>
       ) : null}
 
       <FlatList
-        data={filteredOrders}
+        data={ongoingOrders}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         refreshControl={
@@ -433,7 +382,7 @@ export default function StoreOrdersScreen() {
         }
         ListEmptyComponent={
           <Text style={styles.emptyText}>
-            No {activeTab.toLowerCase()} orders right now.
+            No ongoing orders right now.
           </Text>
         }
         renderItem={({ item }) => (
@@ -512,34 +461,6 @@ const styles = StyleSheet.create({
     fontSize: 23,
     fontWeight: 'bold',
     color: COLORS.orange,
-  },
-
-  tabs: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    gap: 8,
-    marginBottom: 12,
-  },
-
-  tab: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    backgroundColor: '#F1E8DF',
-  },
-
-  activeTab: {
-    backgroundColor: COLORS.orange,
-  },
-
-  tabText: {
-    fontSize: 12,
-    color: COLORS.text,
-    fontWeight: '600',
-  },
-
-  activeTabText: {
-    color: '#FFFFFF',
   },
 
   listContent: {
@@ -839,18 +760,6 @@ const styles = StyleSheet.create({
 
   completedText: {
     color: COLORS.green,
-    fontWeight: 'bold',
-  },
-
-  cancelledBanner: {
-    padding: 14,
-    borderRadius: 9,
-    backgroundColor: '#FCE5E5',
-    alignItems: 'center',
-  },
-
-  cancelledText: {
-    color: '#C62828',
     fontWeight: 'bold',
   },
 

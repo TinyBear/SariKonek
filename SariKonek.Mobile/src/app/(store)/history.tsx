@@ -1,7 +1,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -16,7 +15,7 @@ import ErrorState from '../../components/ErrorState';
 import { getStoreOrders } from '../../services/storeOwner';
 import type { Order } from '../../types';
 
-type HistoryTab = 'Ongoing' | 'Completed' | 'Cancelled';
+type HistoryTab = 'Completed' | 'Cancelled';
 
 const COLORS = {
   orange: '#F15A32',
@@ -305,7 +304,7 @@ export default function StoreHistoryScreen() {
 
       {/* FILTER TABS */}
       <View style={styles.tabs}>
-        {(['Ongoing', 'Completed', 'Cancelled'] as HistoryTab[]).map(
+        {(['Completed', 'Cancelled'] as HistoryTab[]).map(
           (tab) => {
             const isActive = activeTab === tab;
 
