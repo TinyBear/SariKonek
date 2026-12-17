@@ -134,7 +134,7 @@ export default function CustomerTabsLayout() {
       <Tabs.Screen
         name="scan"
         options={{
-          title: 'Scan to Order',
+          title: 'Scan',
           headerShown: false, // the scan screen draws its own title
           tabBarActiveTintColor: colors.primary,
           tabBarIcon: ({ focused }) => (
@@ -162,6 +162,7 @@ export default function CustomerTabsLayout() {
           tabBarIcon: ({ color }) => <ProfileIcon color={color} />,
         }}
       />
+
     </Tabs>
   );
 }
