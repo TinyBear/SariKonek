@@ -17,7 +17,7 @@ import { getMyOrders } from '../../../services/customer';
 import type { Order } from '../../../types';
 import { colors, fontSizes, radii, spacing, typography } from '../../../theme';
 import { formatOrderDate, formatPeso } from '../../../utils/format';
-
+import { useRouter } from 'expo-router';
 // ------------------------------------------
 // ICONS
 // ------------------------------------------
@@ -68,32 +68,49 @@ function Chevron({ open }: { open: boolean }) {
 // ORDER CARD
 // ------------------------------------------
 
+
 function OrderCard({ order }: { order: Order }) {
   const [expanded, setExpanded] = useState(false);
+  const router = useRouter();
 
-  // The API does not send the store name with an order yet,
-  // so the card is titled with a short order number.
   const title = `Order #${String(order.id).slice(-6).toUpperCase()}`;
 
-  return (
-    <Pressable
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-      onPress={() => setExpanded((value) => !value)}
-      accessibilityRole="button"
-      accessibilityState={{ expanded }}
-      accessibilityLabel={`${title}, ${expanded ? 'hide' : 'show'} details`}
-    >
-      <View style={styles.cardTop}>
-        <Text style={styles.cardTitle} numberOfLines={1}>
-          {title}
-        </Text>
-        <Chevron open={expanded} />
-      </View>
+  function openOrderProgress() {
+    router.push({
+      pathname: '/(customer)/order-progress',
+      params: {
+        id: order.id,
+      },
+    });
+  }
 
-      <View style={styles.cardMeta}>
-        <OrderStatusBadge status={String(order.status)} />
-        <Text style={styles.cardDate}>{formatOrderDate(order.createdAt)}</Text>
-      </View>
+  return (
+    
+    <View style={styles.card}>
+      <Pressable
+        style={({ pressed }) => [
+          styles.cardHeader,
+          pressed && styles.cardPressed,
+        ]}
+        onPress={() => setExpanded((value) => !value)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={`${title}, ${expanded ? 'hide' : 'show'} details`}
+      >
+        <View style={styles.cardTop}>
+          <Text style={styles.cardTitle} numberOfLines={1}>
+            {title}
+          </Text>
+          <Chevron open={expanded} />
+        </View>
+
+        <View style={styles.cardMeta}>
+          <OrderStatusBadge status={String(order.status)} />
+          <Text style={styles.cardDate}>
+            {formatOrderDate(order.createdAt)}
+          </Text>
+        </View>
+      </Pressable>
 
       {expanded && (
         <View style={styles.details}>
@@ -103,7 +120,9 @@ function OrderCard({ order }: { order: Order }) {
               style={styles.itemRow}
             >
               <View style={styles.itemInfo}>
-                <Text style={styles.itemName}>Item {index + 1}</Text>
+                <Text style={styles.itemName}>
+                  Item {index + 1}
+                </Text>
                 <Text style={styles.itemSub}>
                   {orderItem.quantity} × {formatPeso(orderItem.unitPrice)}
                 </Text>
@@ -123,11 +142,25 @@ function OrderCard({ order }: { order: Order }) {
               {formatPeso(order.totalAmount)}
             </Text>
           </View>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.trackButton,
+              pressed && styles.trackButtonPressed,
+            ]}
+            onPress={openOrderProgress}
+            accessibilityRole="button"
+          >
+            <Text style={styles.trackButtonText}>
+              View Order Progress
+            </Text>
+          </Pressable>
         </View>
       )}
-    </Pressable>
+    </View>
   );
 }
+
 
 // ------------------------------------------
 // SCREEN
@@ -299,6 +332,29 @@ const styles = StyleSheet.create({
   cardDate: {
     fontSize: fontSizes.sm,
     color: colors.textSecondary,
+  },
+
+  cardHeader: {
+    gap: spacing.xs,
+  },
+
+  trackButton: {
+    backgroundColor: colors.waveCoral,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.full,
+    alignItems: 'center',
+    marginTop: spacing.xs,
+  },
+
+  trackButtonPressed: {
+    backgroundColor: colors.primaryDark,
+  },
+
+  trackButtonText: {
+    color: colors.textInverse,
+    fontSize: fontSizes.sm,
+    fontWeight: '700',
   },
 
   // Expanded details

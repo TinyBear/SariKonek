@@ -276,13 +276,12 @@ export default function CustomerCartScreen() {
           <Pressable
             style={[
               styles.checkoutButton,
-              (submitting || items.length === 0 || !storeId) &&
-                styles.checkoutDisabled,
+              (items.length === 0 || !storeId) && styles.checkoutDisabled,
             ]}
-            disabled={
-              submitting || items.length === 0 || !storeId
-            }
-            onPress={() => void checkout()}
+            disabled={items.length === 0 || !storeId}
+            onPress={() => {
+              router.push('/(customer)/checkout');
+            }}
           >
             <Text style={styles.checkoutText}>
               {submitting ? 'Please wait...' : 'Checkout'}
