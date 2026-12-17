@@ -18,6 +18,7 @@ import {
 
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
+import { useRouter } from 'expo-router';
 
 import {
   createProduct,
@@ -45,6 +46,7 @@ const theme = {
 export default function StoreInventoryScreen() {
   const [store, setStore] = useState<Store | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const router = useRouter();
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -266,7 +268,7 @@ export default function StoreInventoryScreen() {
 
           <Pressable
             style={styles.settingsButton}
-            onPress={() => Alert.alert('Settings', 'Store settings')}
+            onPress={() => router.push('/(store)/profile')}
           >
             <Text style={styles.settingsIcon}>⚙</Text>
           </Pressable>
