@@ -98,9 +98,9 @@ const styles = StyleSheet.create({
   },
 
   headerTitle: {
-    fontSize: 20,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: COLORS.orange,
+    color: '#D96B27',
   },
 
   profileSection: {

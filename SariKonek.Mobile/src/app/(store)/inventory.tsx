@@ -18,6 +18,7 @@ import {
 
 import LoadingState from '../../components/LoadingState';
 import ErrorState from '../../components/ErrorState';
+import { useAuth } from '../../context/AuthContext';
 import { useRouter } from 'expo-router';
 
 import {
@@ -46,6 +47,7 @@ const theme = {
 export default function StoreInventoryScreen() {
   const [store, setStore] = useState<Store | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const { user } = useAuth();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -282,7 +284,9 @@ export default function StoreInventoryScreen() {
           </View>
 
           <View style={styles.storeInformation}>
-            <Text style={styles.storeName}>Your Store</Text>
+            <Text style={styles.storeName}>
+              {store?.storeName || 'My Store'}
+            </Text>
             <Text style={styles.storeSubtitle}>Sari-Sari Store</Text>
           </View>
 
@@ -588,25 +592,25 @@ const styles = StyleSheet.create({
   },
 
   headerTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
-    color: theme.primary,
+    color: '#D96B27',
   },
 
   settingsButton: {
-    width: 38,
-    height: 38,
+    width: 46,
+    height: 46,
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   settingsIcon: {
-    fontSize: 23,
+    fontSize: 30,
     color: theme.primary,
   },
 
   profileCard: {
-    backgroundColor: '#FFF4E9',
+    backgroundColor: '#FDE9D9',
     borderRadius: 13,
     borderWidth: 1,
     borderColor: theme.border,
@@ -635,9 +639,9 @@ const styles = StyleSheet.create({
   },
 
   storeName: {
-    fontSize: 12,
+    fontSize: 18,
     fontWeight: '800',
-    color: theme.text,
+    color: '#D96B27',
   },
 
   storeSubtitle: {

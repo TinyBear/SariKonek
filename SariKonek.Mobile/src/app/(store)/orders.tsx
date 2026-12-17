@@ -458,9 +458,9 @@ const styles = StyleSheet.create({
   },
 
   headerTitle: {
-    fontSize: 23,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: COLORS.orange,
+    color: '#D96B27',
   },
 
   listContent: {

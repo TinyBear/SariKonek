@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   headerTitle: {
-    color: COLORS.orange,
+    color: '#D96B27',
     fontSize: 21,
     fontWeight: 'bold',
   },
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   tab: {
-    backgroundColor: '#F3EAE2',
+    backgroundColor: '#FDE9D9',
     paddingVertical: 7,
     paddingHorizontal: 13,
     borderRadius: 18,

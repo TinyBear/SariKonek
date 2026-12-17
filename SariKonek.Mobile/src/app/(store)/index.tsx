@@ -196,8 +196,8 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    color: COLORS.orange,
-    fontSize: 22,
+    color: '#D96B27',
+    fontSize: 28,
     fontWeight: 'bold',
   },
 
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   storeCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.card,
+    backgroundColor: '#FDE9D9',
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
@@ -234,8 +234,8 @@ const styles = StyleSheet.create({
   },
 
   storeName: {
-    color: COLORS.text,
-    fontSize: 14,
+    color: '#D96B27',
+    fontSize: 18,
     fontWeight: 'bold',
   },
 
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   scanText: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: COLORS.text,
+    color: '#FDE9D9',
   },
 
   identifierContainer: {
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
   },
 
   refreshButton: {
-    backgroundColor: COLORS.orange,
+    backgroundColor: '#F0833A',
     padding: 14,
     borderRadius: 9,
     alignItems: 'center',
