@@ -247,7 +247,7 @@ export default function StoreCatalogScreen() {
 
               <Pressable
                 style={[styles.cartButton, { top: insets.top + spacing.xs }]}
-                onPress={() => router.push('/(customer)/cart')}
+                onPress={() => router.push('/(customer)/(tabs)/cart')}
                 accessibilityRole="button"
                 accessibilityLabel={`Open cart, ${itemCount} items`}
               >

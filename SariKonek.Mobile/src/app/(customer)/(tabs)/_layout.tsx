@@ -134,7 +134,7 @@ export default function CustomerTabsLayout() {
       <Tabs.Screen
         name="scan"
         options={{
-          title: 'Scan to Order',
+          title: 'Scan',
           headerShown: false, // the scan screen draws its own title
           tabBarActiveTintColor: colors.primary,
           tabBarIcon: ({ focused }) => (
@@ -149,7 +149,7 @@ export default function CustomerTabsLayout() {
         name="orders"
         options={{
           title: 'History',
-          headerTitle: 'My Orders',
+          headerShown: false, // the history screen draws its own title
           tabBarIcon: ({ color }) => <OrdersIcon color={color} />,
         }}
       />
