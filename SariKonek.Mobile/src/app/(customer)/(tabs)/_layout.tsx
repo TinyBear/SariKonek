@@ -27,6 +27,24 @@ function HomeIcon({ color, size = 24 }: IconProps) {
   );
 }
 
+
+function CartIcon({ color, size = 24 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M2.5 3H4.5L7.2 14.2C7.4 15 8.1 15.5 8.9 15.5H18.2C19 15.5 19.7 15 19.9 14.2L21.5 7H6"
+        stroke={color}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="9.5" cy="19.5" r="1.2" stroke={color} strokeWidth="1.8" />
+      <Circle cx="18" cy="19.5" r="1.2" stroke={color} strokeWidth="1.8" />
+    </Svg>
+  );
+}
+
+
 function ScanIcon({ color, size = 26 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -103,12 +121,15 @@ export default function CustomerTabsLayout() {
       />
 
       <Tabs.Screen
-      name="cart"
-      options={{
-        title: 'Cart',
-        headerTitle: 'Shopping Cart',
-      }}
-    />
+        name="cart"
+        options={{
+          title: 'Cart',
+          headerShown: false,
+          tabBarIcon: ({ color }) => (
+            <CartIcon color={color} />
+          ),
+        }}
+      />
 
       <Tabs.Screen
         name="scan"
